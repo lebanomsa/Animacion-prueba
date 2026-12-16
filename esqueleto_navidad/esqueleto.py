@@ -18,7 +18,7 @@ HERE = Path(__file__).parent
 FUENTE = HERE / "fuentes" / "esqueleto_navideno.png"
 CAJAS = [(231, 534, 292, 619), (697, 998, 275, 619), (1180, 1483, 249, 621), (1647, 1944, 242, 621), (2049, 2358, 233, 624)]
 F = 4
-PALETA = 40
+PALETA = 96
 TOL = 14
 
 
