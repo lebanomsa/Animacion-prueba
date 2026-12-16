@@ -2,7 +2,7 @@
 
 Salida en aswang_navidad/entrega/:
   aswang_navidad_126.gif, aswang_navidad_x4.gif     animación completa
-  momentos.png, bucle_completo.png                  referencia (12 momentos y los 32 pasos)
+  momentos.png, bucle_completo.png                  referencia (12 momentos y los 24 pasos)
   separado/marco_y_fondo_*.gif                      capa de abajo: cielo, nieve del fondo y marco (animada: estrellas, copos y bombillas)
   separado/animacion_sola_*.gif                     capa de arriba: Aswang, nieve de delante y destellos (transparente, sin semitransparencias)
 """
@@ -82,10 +82,10 @@ def main():
             if x: dif.append((t, x))
         print(f"marco_y_fondo + animacion_sola ({sufijo}) vs completo, pasos con diferencia:", dif)
     ds = [d(E[t], E[(t + 1) % n]) for t in range(n)]
-    print("cambio entre pasos (px de 15876): cierre 31->0 =", ds[-1], "; mediana", int(np.median(ds)), "; mayores", sorted(((v, t) for t, v in enumerate(ds)), reverse=True)[:4])
+    print(f"cambio entre pasos (px de 15876): cierre {n - 1}->0 =", ds[-1], "; mediana", int(np.median(ds)), "; mayores", sorted(((v, t) for t, v in enumerate(ds)), reverse=True)[:4])
 
-    an.momentos(fin, [0, 2, 6, 10, 15, 19, 22, 27, 29, 30, 31, 1], OUT / "momentos.png")
-    an.momentos(fin, list(range(n)), OUT / "bucle_completo.png", cols=8, lado=200)
+    an.momentos(fin, [0, 2, 5, 8, 11, 14, 17, 20, 21, 22, 23, 1], OUT / "momentos.png")
+    an.momentos(fin, list(range(n)), OUT / "bucle_completo.png", cols=6, lado=200)
     for r in sorted(list(OUT.iterdir()) + list(SEP.iterdir())):
         if r.is_file(): print(f"  {r.relative_to(OUT)}: {Image.open(r).size}, {r.stat().st_size / 1024:.0f} KB")
 

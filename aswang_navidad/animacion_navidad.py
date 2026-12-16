@@ -2,16 +2,16 @@
 
 Sprites: hoja 'victory_sheet.png' del repositorio Prueba-animaciones-personajes (rama navidad-idle-propuestas, estilo-D/03_victory),
 14 fotogramas de 52x56, dibujados al doble de tamaño (cada píxel del sprite = 2x2 de la rejilla de 126). La estrella y el pelo sobresalen
-por delante del marco.
+por delante del marco. Los pies quedan en la fila 79 de las 80 de la ventana.
 
-Bucle de 32 pasos de 80 ms (2,56 s):
-   0-1  v0, el brillo se apaga
-   2-4  v0: levanta la poción          5-7 v1: la acerca a la boca
-   8-13 v2..v7: bebe                    14-19 v8, v9, v10: baja el frasco y saca el paño (2 pasos cada uno)
-  20-27 v11, v12, v13: se limpia y se queda satisfecha
-  28-30 v13; la estrella suelta destellos (28) y ella se ilumina (29 y 30)
-  31    v0 iluminado: el cambio de pose (la poción vuelve a estar llena) ocurre entre dos pasos casi blancos, tapado por la purpurina
-Los destellos salen de su estrella en el paso 28 y caen hasta el paso 5 del bucle siguiente; una lluvia de purpurina cae por delante de ella entre los pasos 29 y 6.
+Ritmo de la vista previa del estilo D (un fotograma por paso, la pose final quieta 6 pasos), más lento: 24 pasos de 120 ms (2,88 s):
+   0-1   v0, el brillo del destello se apaga
+   2     v0: sostiene la poción
+   3-14  v1..v12: la acerca a la boca, bebe, baja el frasco y se limpia con el paño
+  15-20  v13: se queda satisfecha (720 ms)
+  21-22  v13 se ilumina en dorado; la estrella suelta destellos desde el paso 20
+  23     v0 iluminado: el cambio de pose (la poción vuelve a estar llena) ocurre entre dos pasos casi blancos, tapado por la purpurina
+Los destellos de la estrella caen hasta el paso 6 del bucle siguiente; una lluvia de purpurina cae por delante de ella entre los pasos 21 y 5.
 Fondo: 'nieve stage.png' (cielo estrellado sin luna, bosque nevado y suelo de nieve), con nieve que cae en dos capas (detrás y delante de ella).
 La luna se descartó: a 2x Aswang tapa casi toda la ventana y la luna solo asomaba como una mancha clara junto a su piel.
 Marco: marco_navidad.py (las bombillas se encienden todas a la vez durante el destello).
@@ -28,18 +28,20 @@ sys.path.insert(0, str(HERE))
 import fondo_nieve as fn      # noqa: E402
 import marco_navidad as mk    # noqa: E402
 
-TICK, N, Z = 80, 32, 2
-OX, OY = 11, -13              # esquina de la celda de victoria (a 2x) en la rejilla de 126: pies en la fila 95, centrada
+TICK, N, Z = 120, 24, 2
+PIES = 79                     # fila de la ventana (de 80) donde apoyan los pies
+OX, OY = 11, 23 + PIES - 108   # esquina de la celda de victoria (a 2x) en la rejilla de 126, centrada
 VX, VY, VN = 23, 23, 80       # ventana de la rejilla de 126
 SUELO_VENTANA = 72
 LUNA = (62, 20)
 K_FONDO = 96
 
-GUION = ([0, 0] + [0] * 3 + [1] * 3 + [2, 3, 4, 5, 6, 7] + [8, 8, 9, 9, 10, 10] + [11, 11, 12, 12, 13, 13, 13, 13] + [13, 13, 13] + [0])
-BRILLO = {29: 0.35, 30: 0.85, 31: 0.85, 0: 0.40, 1: 0.15}
-DESTELLO_MARCO = {30, 31, 0}
+GUION = [0, 0, 0] + list(range(1, 13)) + [13] * 6 + [13, 13, 0]
+BRILLO = {21: 0.35, 22: 0.85, 23: 0.85, 0: 0.40, 1: 0.15}
+DESTELLO_MARCO = {22, 23, 0}
 ESTRELLA = (32.5, 12.5)       # centro de la estrella en la celda de v13 (coordenadas de la hoja, 1x)
-T_DESTELLOS, VIDA = 28, 10
+T_DESTELLOS, VIDA = 20, 10
+T_PURPURINA = 21
 CALIDO = np.array([255, 250, 228], float)
 
 
@@ -70,7 +72,7 @@ def fondos(dy=0):
     yy, xx = np.mgrid[0:VN, 0:VN]
     cx = OX + Z * 26 - VX                       # centro de los pies en la ventana
     for rx, ry, k in ((30, 3.2, 0.82), (22, 2.4, 0.78)):
-        m = ((xx - cx) / rx) ** 2 + ((yy - SUELO_VENTANA - dy) / ry) ** 2 <= 1
+        m = ((xx - cx) / rx) ** 2 + ((yy - PIES - dy) / ry) ** 2 <= 1
         for b in bs: b[m] *= k
     pila = np.concatenate([b.astype(np.uint8) for b in bs], 0)
     q = Image.fromarray(pila).quantize(colors=K_FONDO, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
@@ -92,7 +94,7 @@ LEJOS, CERCA = copos(30, 7, 1), copos(9, 11, 2)
 
 
 def nieve(t, lista, color):
-    """Capa de 126x126 con los copos dentro de la ventana. Bajan 80 px por bucle (2,5 px por paso) y oscilan de lado con periodo de medio bucle."""
+    """Capa de 126x126 con los copos dentro de la ventana. Bajan 80 px por bucle (3,3 px por paso, unos 28 px/s) y oscilan de lado con periodo de medio bucle."""
     a = np.zeros((126, 126, 4), np.uint8)
     for c in lista:
         y = (c["y"] + VN * t / N) % VN
@@ -117,7 +119,7 @@ def particulas():
                        t0=T_DESTELLOS + (k % 3), vida=VIDA - (k % 3)))
     for k in range(14):
         ps.append(dict(x0=6 + 42 * (k + rng.uniform(0, 0.8)) / 14, y0=rng.uniform(4, 26), vx=rng.uniform(-0.3, 0.3), vy=rng.uniform(1.2, 2.2), g=0.08,
-                       t0=29 + (k % 3), vida=7 + (k % 2)))
+                       t0=T_PURPURINA + (k % 3), vida=7 + (k % 2)))
     return ps
 
 
@@ -202,4 +204,4 @@ if __name__ == "__main__":
     n = max(len(np.unique(np.asarray(f).reshape(-1, 3), axis=0)) for f in fin)
     ag = gif_local([f.resize((504, 504), Image.NEAREST) for f in fin], out / "prueba_x4.gif", TICK)
     print(N, "pasos de", TICK, "ms; colores máx", n, "; agrupados", ag)
-    momentos(fin, [0, 2, 6, 10, 15, 21, 27, 28, 29, 30, 31, 1], out / "prueba_momentos.png")
+    momentos(fin, [0, 2, 5, 8, 11, 14, 17, 20, 21, 22, 23, 1], out / "prueba_momentos.png")

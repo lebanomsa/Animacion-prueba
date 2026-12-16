@@ -1,4 +1,4 @@
-"""Imágenes fijas para decidir dos ajustes de la victoria navideña: la velocidad (líneas de tiempo) y la altura de Aswang (posición en la ventana).
+"""(Ya decidido: opción B de velocidad y 7 px más abajo.) Imágenes fijas para decidir dos ajustes de la victoria navideña: la velocidad (líneas de tiempo) y la altura de Aswang (posición en la ventana).
   python opciones_ajuste.py  -> analisis/opciones_velocidad.png y analisis/opciones_posicion.png
 """
 from pathlib import Path
@@ -13,7 +13,9 @@ HERE = Path(__file__).parent
 OUT = HERE / "analisis"
 
 # (fotograma de la hoja, brillo) por paso
-ACTUAL = [(an.GUION[t], an.BRILLO.get(t, 0)) for t in range(an.N)]
+_G = [0, 0] + [0] * 3 + [1] * 3 + [2, 3, 4, 5, 6, 7] + [8, 8, 9, 9, 10, 10] + [11, 11, 12, 12, 13, 13, 13, 13] + [13, 13, 13] + [0]   # versión anterior (80 ms)
+_B = {29: 0.35, 30: 0.85, 31: 0.85, 0: 0.40, 1: 0.15}
+ACTUAL = [(_G[t], _B.get(t, 0)) for t in range(32)]
 ORIGINAL = [(k, 0) for k in range(13)] + [(13, 0)] * 6                    # vista previa del estilo D: 100 ms por fotograma
 NUEVO = [(0, 0.40), (0, 0.15), (0, 0)] + [(k, 0) for k in range(1, 13)] + [(13, 0)] * 6 + [(13, 0.35), (13, 0.85), (0, 0.85)]
 OPCIONES = [
