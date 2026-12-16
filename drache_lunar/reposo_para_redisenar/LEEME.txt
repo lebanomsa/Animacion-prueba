@@ -1,0 +1,5 @@
+Reposo original de Drache: 8 fotogramas.
+Hoja: drache_reposo_original_8_fotogramas.png (4800 x 695, transparente), 8 celdas iguales de 600 x 695 px.
+Ampliación 3,39x (la misma de tu primer JPEG del rediseño). Cada fotograma está alineado por las botas: el centro de las botas queda en
+x = 234 px de su celda y la fila de abajo de las botas en y = 681 px. Si respetas el tamaño de la celda y no mueves a Drache dentro de ella,
+no hace falta ajustar nada al montar la animación.
