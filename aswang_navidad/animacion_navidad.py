@@ -64,18 +64,22 @@ def x2(im):
 
 
 # ------------------------------------------------------------------ fondo
-def fondos():
-    """9 fondos de 80x80 (ciclo de parpadeo de estrellas) con la sombra de sus pies, cuantizados con una paleta común."""
+def fondos(dy=0):
+    """9 fondos de 80x80 (ciclo de parpadeo de estrellas) con la sombra de sus pies (bajada `dy` px), cuantizados con una paleta común."""
     bs = [np.asarray(f.convert("RGB")).astype(float) for f in fn.ciclo(con_luna=False, luna=LUNA, suelo_fila=SUELO_VENTANA, x_suelo=1200)]
     yy, xx = np.mgrid[0:VN, 0:VN]
     cx = OX + Z * 26 - VX                       # centro de los pies en la ventana
     for rx, ry, k in ((30, 3.2, 0.82), (22, 2.4, 0.78)):
-        m = ((xx - cx) / rx) ** 2 + ((yy - SUELO_VENTANA) / ry) ** 2 <= 1
+        m = ((xx - cx) / rx) ** 2 + ((yy - SUELO_VENTANA - dy) / ry) ** 2 <= 1
         for b in bs: b[m] *= k
     pila = np.concatenate([b.astype(np.uint8) for b in bs], 0)
     q = Image.fromarray(pila).quantize(colors=K_FONDO, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
     q = np.asarray(q)
     return [Image.fromarray(q[i * VN:(i + 1) * VN]).convert("RGBA") for i in range(len(bs))]
+
+
+def fondos_desplazados(dy):
+    return fondos(dy)
 
 
 # ------------------------------------------------------------------ nieve
