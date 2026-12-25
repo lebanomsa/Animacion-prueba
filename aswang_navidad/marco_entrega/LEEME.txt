@@ -1,0 +1,8 @@
+Marco de la animación de Aswang navideña, solo el marco, con la ventana transparente.
+
+marco_navidad_126.png / marco_navidad_x4.png         marco quieto (paso 1 de la animación), 126 x 126 y 504 x 504 px
+marco_navidad_animado_126.gif / _x4.gif              el marco animado tal como sale en la animación: 24 pasos de 120 ms, las bombillas se encienden en cadena y
+                                                     todas a la vez en el destello del final (pasos 23, 24 y 1)
+La ventana transparente mide 80 x 80 px y empieza en la columna 23, fila 23 (de 0 a 125); en la versión x4 mide 320 x 320 y empieza en 92.
+Los píxeles son opacos o transparentes (sin semitransparencias).
+El hilo dorado del borde de la ventana forma parte del marco.
