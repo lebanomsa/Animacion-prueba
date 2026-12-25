@@ -1,0 +1,13 @@
+Fondo de noche nevada de Aswang navideña (ventana de 80 x 80 px del marco, 320 x 320 en la versión x4).
+
+fondo_nieve_cayendo_80.gif / _x4.gif     fondo + nieve cayendo (las dos capas) + estrellas parpadeando. 24 pasos de 120 ms (2,88 s), bucle exacto.
+nieve_lejos_80.gif / _x4.gif             solo la nieve de atrás (30 copos de 1 px), transparente. Va detrás del personaje.
+nieve_cerca_80.gif / _x4.gif             solo la nieve de delante (9 copos de 2 px), transparente. Va delante del personaje.
+fondo_nieve_80.png / _x4.png             fondo quieto, sin luna.
+fondo_nieve_parpadeo_*.gif               fondo sin nieve, solo el parpadeo de estrellas (9 fotogramas).
+fondo_nieve_con_luna_*                   las mismas versiones con la luna llena.
+nieve_stage_original.png                 la hoja de la que sale todo.
+
+Orden de capas: fondo, nieve_lejos, personaje, nieve_cerca, marco (el marco se recorta a su ventana, así que se puede poner encima de todo).
+No incluye la sombra de los pies de Aswang: depende del personaje.
+Cada copo baja 80 px por bucle (3,3 px por paso) y oscila de lado dos veces por bucle; es el mismo código de la animación de Aswang navideña.
