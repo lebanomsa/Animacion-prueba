@@ -1,11 +1,17 @@
-# Drache Año Nuevo: previas de animación
+# Drache Año Nuevo: comparativa de animación
 
-## Reposo + victoria v2 (original a la izquierda, rediseño a la derecha)
+Original a la izquierda, rediseño a la derecha.
 
-![Reposo y victoria v2](previa_idle_victoria_v2.gif)
+## Secuencia completa: reposo v2 + victoria v2
+
+![Reposo v2 y victoria v2](previa_final.gif)
+
+## Solo reposo v2
+
+![Reposo v2](previa_reposo_v2.gif)
 
 ## Victoria lenta: original, v1 y v2
 
 ![Victoria original, v1 y v2](previa_victoria_v2_lenta.gif)
 
-Se generan con `python drache_an/previa_v2.py`.
+La secuencia completa y el reposo se generan con `python drache_an/previa_v3.py`; la victoria lenta, con `previa_v2.py`.
