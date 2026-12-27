@@ -1,4 +1,20 @@
-# Drache Año Nuevo: comparativa de animación
+# Drache Año Nuevo
+
+## Animación final (rediseño, 1024x1024, fondo transparente)
+
+![Drache Año Nuevo, animación final](final/drache_completa_4x.png)
+
+| Archivo | Para qué |
+|---|---|
+| [drache_completa_4x.png](final/drache_completa_4x.png) | Animación APNG transparente, color completo |
+| [drache_completa_4x_fondo.gif](final/drache_completa_4x_fondo.gif) | GIF con fondo oscuro, para compartir |
+| [drache_hoja_1x.png](final/drache_hoja_1x.png) | Hoja nativa: fila 1 reposo, fila 2 victoria, celdas de 256 px |
+| [drache_cuadros.zip](https://github.com/lebanomsa/Animacion-prueba/raw/matilda-animacion/drache_an/final/drache_cuadros.zip) | Cuadros sueltos a 1x y 4x (descarga) |
+| [tiempos_ms.txt](final/tiempos_ms.txt) | Duración de cada cuadro |
+
+Se regenera con `reposo_detalles.py`, `victoria.py` y `exportar.py`, en ese orden.
+
+# Comparativa con la original
 
 Original a la izquierda, rediseño a la derecha.
 

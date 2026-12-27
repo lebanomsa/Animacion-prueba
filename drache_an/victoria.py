@@ -1,6 +1,7 @@
 """Victoria del rediseño a partir de la hoja v2 y del comportamiento de la original.
 
   cuadro 3    se genera desde el cuadro 6 (en la original son casi la misma postura), con el pelo al vuelo del cuadro 3 de la v2
+  cuadro 8    se genera desde el cuadro 7
   manos       las apoyadas en el suelo se completan con las de la original, recoloreadas
   sombra      por zonas en los cuadros 3 a 6: luz desde arriba
   efectos     estelas (forma original, en rojo) y goteo
@@ -19,14 +20,10 @@ O = originales("victoria")
 
 # medidas de los cuadros agachados de la v2 (índice 2 = cuadro 3, que sale del cuadro 6)
 AGACHADA = {
-    2: dict(pecho=183, hombros=[(105, 129), (174, 135)], munecas=[(113, 235), (173.5, 234)], fuerza=.85,
-            brazo=[(163, 193), (176, 193), (178, 222), (182, 224), (182, 238), (167, 238), (165, 224), (163, 208)]),
-    3: dict(pecho=188, hombros=[(107, 136), (178, 142)], munecas=[(113, 237), (184, 236)], fuerza=1.0,
-            brazo=[(167, 193), (180, 193), (188, 223), (193, 226), (193, 240), (178, 240), (176, 226), (168, 208)]),
-    4: dict(pecho=189, hombros=[(108, 137), (175, 143)], munecas=[(114.5, 238), (176.5, 236)], fuerza=1.0,
-            brazo=[(162, 193), (176, 193), (181, 224), (185, 227), (185, 240), (170, 240), (168, 225), (163, 208)]),
-    5: dict(pecho=183, hombros=[(105, 129), (174, 135)], munecas=[(113, 235), (173.5, 234)], fuerza=.85,
-            brazo=[(163, 193), (176, 193), (178, 222), (182, 224), (182, 238), (167, 238), (165, 224), (163, 208)]),
+    2: dict(pecho=183, hombros=[(105, 129), (174, 135)], munecas=[(113, 235), (173.5, 234)], fuerza=.85),
+    3: dict(pecho=188, hombros=[(107, 136), (178, 142)], munecas=[(113, 237), (184, 236)], fuerza=1.0),
+    4: dict(pecho=189, hombros=[(108, 137), (175, 143)], munecas=[(114.5, 238), (176.5, 236)], fuerza=1.0),
+    5: dict(pecho=183, hombros=[(105, 129), (174, 135)], munecas=[(113, 235), (173.5, 234)], fuerza=.85),
 }
 
 
@@ -36,11 +33,6 @@ def rgba(a):
 
 def dilatar(m, n=1):
     return cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8), iterations=n).astype(bool)
-
-
-def poligono(pts):
-    m = Image.new("1", (256, 256)); ImageDraw.Draw(m).polygon(pts, fill=1)
-    return np.array(m, bool)
 
 
 def sobre(abajo, arriba):
@@ -120,21 +112,24 @@ def poner_manos(img, i):
     return sobre(out, nueva)
 
 
-# ------------------------------------------------------------------ cuadro 3
-def cuadro3(base6):
-    """Deforma el cuadro 6 (ya con manos) con la pequeña diferencia que hay en la original entre los cuadros 6 y 3."""
+# ------------------------------------------------------------------ cuadros derivados (3 desde el 6, 8 desde el 7)
+def derivar(base, desde, hasta, cuanto=1.0):
+    """Deforma `base` (cuadro `desde` del rediseño) con la pequeña diferencia que hay en la original entre los cuadros `desde` y `hasta`."""
     def gris(a):
         al = a[..., 3:] / 255
         return (a[..., :3] * al + 128 * (1 - al)).mean(-1).astype(np.uint8)
-    cuerpo = dilatar(O[5][..., 3] > 10, 2)
-    o3 = O[2].copy(); o3[~cuerpo] = 0                                             # sin estelas ni pelo al vuelo
+    destino = O[hasta].copy()
+    destino[~dilatar(O[desde][..., 3] > 10, 2)] = 0                               # sin estelas ni pelo al vuelo
     dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); dis.setFinestScale(0)
-    flow = dis.calc(gris(o3), gris(O[5]), None)
-    w = (o3[..., 3] > 10).astype(np.float32)
-    num = cv2.GaussianBlur(flow * w[..., None], (0, 0), 7); den = cv2.GaussianBlur(w, (0, 0), 7)[..., None]
-    f = np.clip(np.where(den > .03, num / np.maximum(den, 1e-6), 0), -5, 5).astype(np.float32)
-    yy, xx = np.mgrid[0:256, 0:256].astype(np.float32)
-    return cv2.remap(base6, xx + f[..., 0], yy + f[..., 1], cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
+    flow = dis.calc(gris(destino), gris(O[desde]), None)
+    w = (destino[..., 3] > 10).astype(np.float32)
+    num = cv2.GaussianBlur(flow * w[..., None], (0, 0), 14); den = cv2.GaussianBlur(w, (0, 0), 14)[..., None]
+    f = np.clip(np.where(den > .01, num / np.maximum(den, 1e-6), 0), -5, 5) * cuanto
+    yy, xx = np.mgrid[0:256, 0:256]
+    g = scale2x(scale2x(base))                                                    # muestreo sobre EPX: no parte las líneas finas
+    ix = np.clip(np.floor((xx + f[..., 0]) * 4 + 1.5).astype(int), 0, 1023)
+    iy = np.clip(np.floor((yy + f[..., 1]) * 4 + 1.5).astype(int), 0, 1023)
+    return g[iy, ix].copy()
 
 
 def pelo_al_vuelo():
@@ -158,13 +153,28 @@ FISICA = [((-1, 0), (0, 0)), ((2, 0), (3, 0)),
           ((9, -6), (3, -2))]         # 8: salen despedidos
 
 
+def brazo_delante(img, lazo):
+    """Brazo y muñequera que pasan por delante de la cadera: manchas grandes de piel o de dorado a la derecha del muslo."""
+    ox, oy = lazo
+    r, g, b, al = rgba(img)
+    yy, xx = np.mgrid[0:256, 0:256]
+    fuera = (al > 10) & (xx > np.interp(yy - oy, *BORDE) + ox + 1) & (yy > 170)
+    piel = fuera & (r > 60) & (r > g * 1.25) & (g >= 30) & (g >= b - 4) & (g < 130) & (b < 95)
+    oro = fuera & (r > 140) & (g > 70) & (b < 110)
+    out = np.zeros((256, 256), bool)
+    for m, minimo, ancho in ((piel, 120, 1), (oro, 80, 12)):                  # las borlas antiguas son estrechas: no se protegen
+        n, lab, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=8)
+        out |= np.isin(lab, [k for k in range(1, n) if st[k, cv2.CC_STAT_AREA] >= minimo and st[k, cv2.CC_STAT_WIDTH] >= ancho])
+    return dilatar(out, 2) & (al > 10)
+
+
 def mascara_cordones(img, i, lazo):
     """Píxeles de los cordones dibujados en la v2, para quitarlos antes de redibujar."""
     ox, oy = lazo
     yy, xx = np.mgrid[0:256, 0:256]
     zona = (yy >= 198 + oy) & (yy < min(241 + oy, 246)) & (xx > np.interp(yy - oy, *BORDE) + ox) & (xx <= 194 + ox)
     if i in AGACHADA:                                              # todo lo que hay a la derecha del muslo y no es brazo ni mano
-        zona &= xx > np.interp(yy - oy, *BORDE) + ox + 1
+        zona &= (xx > np.interp(yy - oy, *BORDE) + ox + 1) & ~brazo_delante(img, lazo)
     return zona
 
 
@@ -172,7 +182,7 @@ def cordones(img, i, lazo):
     out = img.copy()
     delante = None
     if i in AGACHADA:                                              # brazo y manos tapan los cordones
-        delante = (poligono(AGACHADA[i]["brazo"]) & (img[..., 3] > 10)) | (capa_manos(i)[..., 3] > 0)
+        delante = brazo_delante(img, lazo) | (capa_manos(i)[..., 3] > 0)
         out[mascara_cordones(img, i, lazo) & ~delante] = 0
     else:
         out[mascara_cordones(img, i, lazo)] = 0
@@ -291,8 +301,11 @@ def construir():
     for i in range(8):
         lazo = desplazamiento(V[i], (146, 186, 166, 210))[:2]
         if i == 2:
-            img = cuadro3(base6)
+            img = derivar(base6, 5, 2)
             lazo = (0, 8)
+        elif i == 7:                                                               # la mano ya no sube respecto al 7
+            img = derivar(V[6], 6, 7, cuanto=.6)
+            lazo = desplazamiento(V[6], (146, 186, 166, 210))[:2]
         elif i == 5:
             img = base6
         elif i in AGACHADA:
@@ -312,6 +325,8 @@ def construir():
             img = sobre(estelas(i), img)                                           # las estelas, detrás de la mano
         if i == 1:
             img = goteo(img)
+        n, lab, st, _ = cv2.connectedComponentsWithStats((img[..., 3] > 10).astype(np.uint8), connectivity=8)
+        img[np.isin(lab, [k for k in range(1, n) if st[k, cv2.CC_STAT_AREA] <= 2])] = 0     # píxeles sueltos
         out.append(img)
     return out
 

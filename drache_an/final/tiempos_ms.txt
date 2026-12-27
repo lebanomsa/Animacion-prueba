@@ -1,0 +1,2 @@
+reposo: 100 cada cuadro (se repite 2 veces)
+victoria: 150, 150, 100, 100, 100, 100, 150, 400
