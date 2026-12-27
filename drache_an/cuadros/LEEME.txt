@@ -1,0 +1,11 @@
+Drache Año Nuevo - cuadros para corregir a mano
+
+drache_cuadros_actual.png             rostro del rediseño
+drache_cuadros_rostro_original.png    rostro original con mechón
+
+Cada PNG mide 2048x512 y tiene 16 cuadros de 256x256 con fondo transparente, sin efectos, fondo ni marco.
+Fila 1: reposo (cuadros 1 a 8). Fila 2: victoria (cuadros 1 a 8).
+
+Al editar: no cambies el tamaño de la imagen ni muevas los cuadros, usa el lápiz sin suavizado y guarda en PNG.
+
+Tiempos: reposo 100 ms por cuadro (se repite dos veces); victoria 150, 150, 100, 100, 100, 100, 150, 400 ms.

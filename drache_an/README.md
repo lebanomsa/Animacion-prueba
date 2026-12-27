@@ -1,5 +1,23 @@
 # Drache Año Nuevo
 
+## Cuadros para corregir a mano
+
+**[Descargar los cuadros (ZIP)](https://github.com/lebanomsa/Animacion-prueba/raw/matilda-animacion/drache_an/cuadros/drache_cuadros.zip)**: dos PNG de 2048x512, con 16 cuadros de 256x256 cada uno (fila 1 reposo, fila 2 victoria), solo Drache, fondo transparente.
+
+Rostro del rediseño (`drache_cuadros_actual.png`):
+
+![Cuadros, rostro del rediseño](cuadros/drache_cuadros_actual.png)
+
+Rostro original (`drache_cuadros_rostro_original.png`):
+
+![Cuadros, rostro original](cuadros/drache_cuadros_rostro_original.png)
+
+## Animación con el rostro original
+
+![Rostro original con mechón](entrega_rostro/drache_marco_discord.webp)
+
+[Para Discord (ZIP)](https://github.com/lebanomsa/Animacion-prueba/raw/matilda-animacion/drache_an/entrega_rostro/drache_discord.zip) · [APNG 504x504](https://github.com/lebanomsa/Animacion-prueba/raw/matilda-animacion/drache_an/entrega_rostro/drache_marco_x4.png)
+
 ## Prueba: arreglo de la cara (ojo derecho y tono azulado)
 
 La entrega no cambia todavía. Arriba la actual, en medio la opción A y abajo la B.

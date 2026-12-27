@@ -146,7 +146,7 @@ def mechon(img, off, cerrado):
     origen = img.copy()
     pelo = rubio(origen)
     for y, x in zip(*np.nonzero(zona)):                                          # textura tomada del mechón central, 9 px a la izquierda
-        yy = y
+        yy = min(y, 84 + dy)                                                   # solo flequillo: sin ojos ni dientes
         while yy > 40 and not pelo[yy, x - 9]:
             yy -= 1
         img[y, x] = origen[yy, x - 9]
