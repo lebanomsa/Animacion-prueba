@@ -1,18 +1,22 @@
 # Drache Año Nuevo
 
-## Opciones de marco (bocetos quietos, momento del golpe, 504x504)
+## Marcos animados (504x504, falta decidir el fondo)
 
-![Opciones A, B y C](marcos/opciones_marco.png)
+El marco está apagado durante el reposo. Cuando las manos tocan el suelo, la luz sale desde ellas y recorre el marco; al volver al reposo se apaga.
 
-## Respiración agachada (prueba)
+### A. Puerta imperial (recomendada)
 
-Ampliada:
+![Marco A](marcos/marco_A.gif)
 
-![Respiración agachada](marcos/respiracion_agachada.png)
+### B. Dragón de Año Nuevo
 
-Victoria completa con la respiración, dentro del marco A a tamaño real y todavía sin efectos:
+![Marco B](marcos/marco_B.gif)
 
-![Victoria con respiración](marcos/victoria_con_respiracion.png)
+### C. Cueva de oro
+
+![Marco C](marcos/marco_C.gif)
+
+Se regenera con `python drache_an/marcos_anim.py`.
 
 ## Animación final (rediseño, 1024x1024, fondo transparente)
 
