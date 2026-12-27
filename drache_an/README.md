@@ -1,16 +1,10 @@
 # Drache Año Nuevo
 
-## Versión a la misma rejilla que la Aswang navideña
+## Para subir a Discord (la más detallada)
 
-Un dibujo de 126x126 ampliado exactamente x4: 504x504, todos los píxeles del mismo tamaño. Mismos tiempos que la entrega final.
+[Descargar drache_marco_discord.webp](https://github.com/lebanomsa/Animacion-prueba/raw/matilda-animacion/drache_an/entrega_marco/drache_marco_discord.webp) (WebP animado sin pérdida, 1008x1008, color completo, 2 MB). Súbelo a Discord como archivo adjunto.
 
-![Drache en la rejilla de 126](entrega_pixel/drache_pixel_x4.gif)
-
-Junto a la Aswang navideña:
-
-![Aswang y Drache](entrega_pixel/comparacion_aswang_drache.png)
-
-Se regenera con `python drache_an/entrega_pixel.py`.
+![Versión detallada para Discord](entrega_marco/drache_marco_discord.webp)
 
 ## Entrega final: marco y fondo
 
@@ -38,6 +32,18 @@ Se regenera con `python drache_an/entrega_pixel.py`.
 [Descargar todo en un ZIP](https://github.com/lebanomsa/Animacion-prueba/raw/matilda-animacion/drache_an/entrega_marco/drache_marco_entrega.zip). La capa de Drache va encima de la de marco y fondo, ambas en la posición 0,0.
 
 Fondo: Metal Slug Attack, stage 30-01 (rip de Midian-P, ordenado por Patchworks). Se regenera con `python drache_an/entrega_marco.py`.
+
+## Versión a la misma rejilla que la Aswang navideña
+
+Un dibujo de 126x126 ampliado exactamente x4: 504x504, todos los píxeles del mismo tamaño. Mismos tiempos que la entrega final.
+
+![Drache en la rejilla de 126](entrega_pixel/drache_pixel_x4.gif)
+
+Junto a la Aswang navideña:
+
+![Aswang y Drache](entrega_pixel/comparacion_aswang_drache.png)
+
+Se regenera con `python drache_an/entrega_pixel.py`.
 
 ## Animación final (rediseño, 1024x1024, fondo transparente)
 
