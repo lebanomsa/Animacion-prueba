@@ -1,5 +1,13 @@
 # Drache Año Nuevo
 
+## Prueba: rostro original en el rediseño
+
+La entrega no cambia. Es solo para decidir.
+
+![Caras ampliadas](rostro/comparacion_rostro.png)
+
+![Animación, actual y con el rostro original](rostro/comparacion_animada.webp)
+
 ## Para subir a Discord (la más detallada)
 
 **[Descargar (ZIP, 2 MB)](https://github.com/lebanomsa/Animacion-prueba/raw/matilda-animacion/drache_an/entrega_marco/drache_discord.zip)**: descomprímelo y sube a Discord el archivo `drache_marco_discord.webp` como adjunto (WebP animado sin pérdida, 1008x1008, color completo).
