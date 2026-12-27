@@ -1,27 +1,35 @@
-"""Las tres opciones de marco animadas: 504x504, Drache grande (1,5x, como en su marco anterior) y el marco reaccionando al golpe.
+"""Marcos animados: 504x504, Drache grande (1,5x, como en su marco anterior) y el marco reaccionando al golpe.
 
-Animación principal sin cambios: reposo x2 + victoria. El golpe es el comienzo del cuadro 3 de la victoria (las manos tocan el suelo).
-El fondo de la ventana es liso a propósito: se decidirá después del marco.
-Uso: python drache_an/marcos_anim.py   (después de victoria.py)
+Animación principal: reposo x2 + victoria. El golpe es el comienzo del cuadro 3 de la victoria (las manos tocan el suelo).
+Uso: python drache_an/marcos_anim.py          (marco A con el fondo del templo y comparación del tiempo agachada; después de victoria.py)
+     python drache_an/marcos_anim.py A B C    (los tres marcos sobre fondo liso)
 """
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 from comun import R, celdas, hoja
 import victoria as v
 import bocetos as b
+import fondo_templo
 from reposo_detalles import scale2x
 
 OUT = R / "drache_an" / "marcos"
 WX, VW, FIN = 92, 320, 412                     # ventana
 OX, SUELO, K = 38, 420, 1.5                    # celda de Drache: el suelo queda 8 px bajo la ventana para que las manos pisen el marco
 TICK = 50
-DUR = [100] * 16 + [150, 150, 100, 100, 100, 100, 150, 400]
-N = sum(DUR) // TICK
-GOLPE = sum(DUR[:18]) // TICK                  # comienzo del cuadro 3 de la victoria
-SUBE = sum(DUR[:22]) // TICK                   # cuadro 7: se levanta
+DURACIONES = [100] * 16 + [150, 150, 100, 100, 100, 100, 150, 400]            # agachada 0,4 s (la aprobada)
+
+
+def ajustar(dur):
+    """Fija los tiempos de la animación: N ticks en total, GOLPE (cuadro 3 de la victoria) y SUBE (cuadro 7)."""
+    global DUR, N, GOLPE, SUBE
+    DUR = dur
+    N, GOLPE, SUBE = sum(dur) // TICK, sum(dur[:18]) // TICK, sum(dur[:22]) // TICK
+
+
+ajustar(DURACIONES)
 MANOS = (OX + 114 * K, OX + 180 * K)           # x de las manos apoyadas
 SEMILLAS = [(int(x // 4), 104) for x in MANOS]
 
@@ -320,13 +328,20 @@ def cuadro_c(t, ctx):
 
 
 # ------------------------------------------------------------------ composición
-def componer(t, opcion, ctx, dr, E):
+def componer(t, opcion, ctx, dr, E, fondo=None):
     tau = (t - GOLPE) % N
     c = Image.new("RGBA", (504, 504), (0, 0, 0, 255))
-    fondo = np.array((26, 22, 38))
-    if tau < 3:
-        fondo = fondo + np.array((70, 40, 6)) * (3 - tau) / 3
-    ImageDraw.Draw(c).rectangle((WX, WX, FIN - 1, FIN - 1), fill=tuple(int(x) for x in fondo) + (255,))
+    destello = max(0, 3 - tau) / 3
+    if fondo is None:
+        liso = np.array((26, 22, 38)) + np.array((70, 40, 6)) * destello
+        ImageDraw.Draw(c).rectangle((WX, WX, FIN - 1, FIN - 1), fill=tuple(int(x) for x in liso) + (255,))
+    else:                                                                            # las antorchas se avivan con el golpe
+        k = estado_luz(t, ctx["dist"])[1]
+        aviva = min(1.0, (tau + 1) / 6) * k
+        v_ = fondo_templo.ventana(int(t / N * 28) % 7, aviva, fondo == "noche")
+        if destello:
+            v_ = Image.blend(v_, Image.new("RGBA", v_.size, (255, 190, 80, 255)), .35 * destello)
+        c.paste(v_, (WX, WX))
     detras = Image.new("RGBA", (504, 504))
     fuegos(detras, t)
     onda(detras, E, tau)
@@ -367,29 +382,69 @@ def componer(t, opcion, ctx, dr, E):
 
 def guardar(frames, ruta):
     """GIF con una sola paleta para toda la animación: los colores no cambian de un cuadro a otro."""
-    muestra = Image.new("RGB", (504 * 6, 504 * 2))
-    for i, t in enumerate([0, 8, 20, 33, GOLPE, GOLPE + 2, GOLPE + 5, GOLPE + 8, GOLPE + 11, SUBE + 2, SUBE + 6, N - 1]):
-        muestra.paste(frames[t], ((i % 6) * 504, (i // 6) * 504))
+    elegidos = [0, 8, 20, 33, GOLPE, GOLPE + 2, GOLPE + 5, GOLPE + 8, GOLPE + 11, SUBE + 2, SUBE + 6, len(frames) - 1]
+    w, h = frames[0].size
+    muestra = Image.new("RGB", (w * 6, h * 2))
+    for i, t in enumerate(elegidos):
+        muestra.paste(frames[t], ((i % 6) * w, (i // 6) * h))
     pal = muestra.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     ps = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in frames]
     ps[0].save(ruta, save_all=True, append_images=ps[1:], duration=TICK, loop=0, disposal=1)
 
 
-def main():
-    E = cargar_efectos()
+def contextos():
+    a = marco_a()
+    con, cuerpo, cabeza, ojos = marco_b()
+    cm, vetas = marco_c()
+
+    def umbral(img, q, fuera=False):
+        op = img[..., 3] > 0
+        return np.percentile((img[..., :3] @ [.299, .587, .114])[op & ~fuera], q)
+
+    return dict(A=dict(base=a, dist=distancias(a), umbral=umbral(a, 62)),
+                B=dict(base=con, cuerpo=cuerpo, cabeza=cabeza, ojos=ojos, dist=distancias(con), umbral=umbral(con, 52, cuerpo)),
+                C=dict(base=cm, vetas=vetas, dist=distancias(cm), umbral=umbral(cm, 52)))
+
+
+def animar(opcion, ctx, E, dur, fondo=None):
+    ajustar(dur)
     dr = cuadros_drache()
     assert len(dr) == N
-    contextos = {}
-    a = marco_a()
-    contextos["A"] = dict(base=a, dist=distancias(a), umbral=np.percentile((a[..., :3] @ [.299, .587, .114])[a[..., 3] > 0], 62))
-    con, cuerpo, cabeza, ojos = marco_b()
-    contextos["B"] = dict(base=con, cuerpo=cuerpo, cabeza=cabeza, ojos=ojos, dist=distancias(con),
-                          umbral=np.percentile((con[..., :3] @ [.299, .587, .114])[(con[..., 3] > 0) & ~cuerpo], 52))
-    cm, vetas = marco_c(); contextos["C"] = dict(base=cm, vetas=vetas, dist=distancias(cm), umbral=np.percentile((cm[..., :3] @ [.299, .587, .114])[cm[..., 3] > 0], 52))
-    quiero = sys.argv[1:] or ["A", "B", "C"]
-    for o in quiero:
-        guardar([componer(t, o, contextos[o], dr, E) for t in range(N)], OUT / f"marco_{o}.gif")
-    print("ticks", N, "golpe", GOLPE, "sube", SUBE)
+    return [componer(t, opcion, ctx[opcion], dr, E, fondo) for t in range(N)]
+
+
+def comparar_agachada(ctx, E, fondo):
+    """Las dos duraciones lado a lado, con el golpe sincronizado. El rótulo se enciende mientras ella está agachada."""
+    corta = DURACIONES[:-1] + [DURACIONES[-1] + 200]                              # aguanta la pose final para durar lo mismo
+    larga = [100] * 16 + [150, 150, 200, 100, 100, 200, 150, 400]                 # +0,1 s en el impacto y +0,1 s antes de levantarse
+    lados = [(animar("A", ctx, E, corta, fondo), "Actual: agachada 0,4 s", corta),
+             (animar("A", ctx, E, larga, fondo), "Sugerencia: agachada 0,6 s", larga)]
+    letra = ImageFont.load_default(size=20)
+    frames = []
+    for t in range(len(lados[0][0])):
+        h = Image.new("RGB", (504 * 2 + 8, 504 + 36), (12, 11, 18))
+        for i, (anim, rotulo, dur) in enumerate(lados):
+            h.paste(anim[t], (i * 512, 36))
+            abajo = sum(dur[:18]) // TICK <= t < sum(dur[:22]) // TICK
+            d = ImageDraw.Draw(h)
+            if abajo:
+                d.rectangle((i * 512, 0, i * 512 + 503, 32), fill=(232, 176, 32))
+            d.text((i * 512 + 252, 16), rotulo, font=letra, anchor="mm", fill=(20, 8, 4) if abajo else (255, 224, 144))
+        frames.append(h)
+    ajustar(corta)
+    guardar(frames, OUT / "A_agachada_comparacion.gif")
+
+
+def main():
+    E = cargar_efectos()
+    ctx = contextos()
+    if sys.argv[1:]:
+        for o in sys.argv[1:]:
+            guardar(animar(o, ctx, E, DURACIONES), OUT / f"marco_{o}.gif")
+        return
+    for fondo in ("templo", "noche"):
+        guardar(animar("A", ctx, E, DURACIONES, fondo), OUT / f"marco_A_{fondo}.gif")
+    comparar_agachada(ctx, E, "noche")
 
 
 if __name__ == "__main__":

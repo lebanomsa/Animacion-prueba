@@ -1,22 +1,22 @@
 # Drache Año Nuevo
 
-## Marcos animados (504x504, falta decidir el fondo)
+## Marco elegido: A, Puerta imperial
 
-El marco está apagado durante el reposo. Cuando las manos tocan el suelo, la luz sale desde ellas y recorre el marco; al volver al reposo se apaga.
+### Fondo en tono nocturno (recomendado)
 
-### A. Puerta imperial (recomendada)
+![Marco A, templo nocturno](marcos/marco_A_noche.gif)
 
-![Marco A](marcos/marco_A.gif)
+### Fondo con sus colores originales
 
-### B. Dragón de Año Nuevo
+![Marco A, templo original](marcos/marco_A_templo.gif)
 
-![Marco B](marcos/marco_B.gif)
+### Tiempo agachada: 0,4 s contra 0,6 s
 
-### C. Cueva de oro
+El rótulo se enciende mientras ella está agachada. Para que ambas vayan sincronizadas, la de 0,4 s mantiene la pose final 0,2 s más.
 
-![Marco C](marcos/marco_C.gif)
+![Comparación del tiempo agachada](marcos/A_agachada_comparacion.gif)
 
-Se regenera con `python drache_an/marcos_anim.py`.
+Fondo: Metal Slug Attack, stage 30-01 (rip de Midian-P, ordenado por Patchworks). Se regenera con `python drache_an/marcos_anim.py`.
 
 ## Animación final (rediseño, 1024x1024, fondo transparente)
 
