@@ -1,5 +1,13 @@
 # Drache Año Nuevo
 
+## Prueba: arreglo de la cara (ojo derecho y tono azulado)
+
+La entrega no cambia todavía. Arriba la actual, en medio la opción A y abajo la B.
+
+![Caras ampliadas](arreglo_cara/comparacion_cara.png)
+
+![Animación: actual, A y B](arreglo_cara/comparacion_cara.webp)
+
 ## Prueba: rostro original en el rediseño
 
 La entrega no cambia. Es solo para decidir.
