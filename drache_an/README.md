@@ -1,5 +1,17 @@
 # Drache Año Nuevo
 
+## Versión a la misma rejilla que la Aswang navideña
+
+Un dibujo de 126x126 ampliado exactamente x4: 504x504, todos los píxeles del mismo tamaño. Mismos tiempos que la entrega final.
+
+![Drache en la rejilla de 126](entrega_pixel/drache_pixel_x4.gif)
+
+Junto a la Aswang navideña:
+
+![Aswang y Drache](entrega_pixel/comparacion_aswang_drache.png)
+
+Se regenera con `python drache_an/entrega_pixel.py`.
+
 ## Entrega final: marco y fondo
 
 504x504 px, 57 cuadros de 50 ms (2,85 s en bucle). Agachada 0,4 s, templo nocturno.
