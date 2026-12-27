@@ -1,5 +1,19 @@
 # Drache Año Nuevo
 
+## Opciones de marco (bocetos quietos, momento del golpe, 504x504)
+
+![Opciones A, B y C](marcos/opciones_marco.png)
+
+## Respiración agachada (prueba)
+
+Ampliada:
+
+![Respiración agachada](marcos/respiracion_agachada.png)
+
+Victoria completa con la respiración, dentro del marco A a tamaño real y todavía sin efectos:
+
+![Victoria con respiración](marcos/victoria_con_respiracion.png)
+
 ## Animación final (rediseño, 1024x1024, fondo transparente)
 
 ![Drache Año Nuevo, animación final](final/drache_completa_4x.png)
