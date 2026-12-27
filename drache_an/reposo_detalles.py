@@ -41,9 +41,15 @@ PUNTOS = [
     # vientre, cadera, piernas y cola: casi quietos
     (134, 180, 2, -1, 0), (105, 192, 1.5, 0, 0), (130, 198, 1.5, 0, 0), (158, 192, 1.5, 0, 0), (95, 225, 1, 0, 0), (155, 228, 1, 0, 0),
     (98, 255, 0, 0, 0), (150, 255, 0, 0, 0), (75, 210, 2, 1, 0), (52, 245, 1.5, 1, 0), (172, 230, 1.2, 0, 0), (186, 225, 1.2, 0, 0),
-    # brazo izquierdo y garra
-    (52, 163, 0, -.6, 0), (66, 141, 0, -1, 0), (63, 167, 0, -1, 0), (74, 147, -.4, -1, 0), (72, 168, -1, -1, 0), (77, 179, -1, -1, 0),
-    (108, 160, -.6, -2, 0), (88, 165, -.5, -1.2, 0),
+    # brazo izquierdo
+    (52, 163, 0, -.6, 0), (66, 141, 0, -1, 0), (63, 167, 0, -1, 0),
+    # garra izquierda: nudillos casi quietos, puntas que se estiran (medido por la forma, no solo por la posición)
+    (84, 162, 0, -1, 0), (90, 170, 0, -1.2, 0), (83, 176, 0, -1, 0),
+    (87, 150, -1.3, -3.4, 0), (89, 142, -3.4, -6, 0),          # índice
+    (79, 154, -.6, -2.9, 0), (74, 149, -.9, -5.6, 0),          # segundo dedo
+    (79, 167, -1.9, -1.2, 0), (72, 168, -4.4, -.8, 0),         # tercero
+    (80, 174, -2.6, -2.4, 0), (75, 180, -4.8, -4.2, .25),      # cuarto
+    (100, 164, -.3, -1.6, 0), (110, 159, 0, -2.6, 0),          # pulgar
     # brazo derecho: sube desde el codo
     (162, 155, .7, -1.8, 0), (180, 172, 1.8, -3.6, 0), (196, 184, 2.8, -5, 0), (208, 188, 3, -5.2, 0), (214, 196, 3.2, -5, 0),
     # dedos: la mano gira sobre la muñeca; anular y meñique se recogen en la parte baja del ciclo
@@ -58,7 +64,7 @@ PUNTOS = [
 ]
 
 
-def tps(pts, val, q, lam=3.0):
+def tps(pts, val, q, lam=0.01):                         # con 3.0 el movimiento quedaba hasta 6 px corto
     def U(a, b):
         r2 = ((a[:, None] - b[None]) ** 2).sum(-1)
         return 0.5 * r2 * np.log(r2 + 1e-9)
@@ -169,42 +175,60 @@ def colgantes(img, t):
 BORDE = ([200, 208, 215, 220, 225, 230, 235, 241], [158, 159.5, 161, 162, 163.5, 165.5, 167, 168])   # borde del cuerpo junto a los cordones
 
 
+CORDONES = (   # (puntos del nudo a la cuenta, caja de cuenta y borla en el cuadro base, retraso, fuerza)
+    ([(160, 208), (163, 211), (166, 214.5), (169, 219), (171.5, 223)], (168, 222, 178, 239), 0, 1.0),
+    ([(158.5, 200), (163, 203.5), (168, 207), (173.5, 210.5), (178, 213.5), (181.5, 216)], (179, 215, 190, 233), 1, 0.85))
+
+
+def borla(k):
+    """Píxeles de la cuenta y la borla del cordón k, tomados del cuadro base."""
+    bx0, by0, bx1, by1 = CORDONES[k][1]
+    return [(x, y, BASE[y, x].copy()) for y in range(by0, by1) for x in range(bx0, bx1) if BASE[y, x, 3] > 10 and x > np.interp(y, *BORDE)]
+
+
+def pintar_cordon(out, k, punta, medio, origen=(0, 0), borde=None, delante=None):
+    """Dibuja el cordón k. punta/medio = (dx, dy) del extremo y del tramo central; origen = desplazamiento del lazo;
+    borde(y) = hasta dónde llega el muslo; delante = píxeles que tapan el cordón (el brazo)."""
+    raiz, (bx0, by0, bx1, by1), _, _ = CORDONES[k]
+    borde = borde or (lambda y: np.interp(y - origen[1], *BORDE) + origen[0])
+    def poner(x, y, c):
+        if 0 <= x < 256 and 0 <= y < 256 and not (delante is not None and delante[y, x]):
+            out[y, x] = c
+    pts = np.array(raiz, float) + origen
+    largo = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+    linea = []
+    for q in np.linspace(0, largo[-1], 200):
+        u = q / largo[-1]
+        d = 2 * u * (1 - u) * 2 * np.array(medio) * 0.5 + u * u * np.array(punta)       # curva: la punta va por detrás del tramo alto
+        xy = np.array([np.interp(q, largo, pts[:, 0]), np.interp(q, largo, pts[:, 1])]) + d
+        pix = (int(np.floor(xy[0] + .5)), int(np.floor(xy[1] + .5)))
+        if pix not in linea:
+            linea.append(pix)
+    for i, (x, y) in enumerate(linea):                                                  # contorno oscuro y después hilo dorado
+        if 0 < x < 256 and 0 <= y < 256 and out[y, x - 1, 3] < 10:
+            poner(x - 1, y, (58, 12, 8, 255))
+        poner(x, y, (250, 214, 62, 255) if (i // 3) % 3 == 0 else (214, 138, 24, 255))
+    alto = by1 - by0
+    for x, y, c in borla(k):
+        f = (y - by0) / alto
+        X = int(np.floor(x + origen[0] + punta[0] + 0.3 * (medio[0] - punta[0]) * f + .5))  # redondeo fijo: el "al par" deja filas vacías
+        Y = int(np.floor(y + origen[1] + punta[1] + .5))
+        X = max(X, int(np.ceil(borde(Y))))                                              # no atraviesa el muslo
+        poner(X, Y, c)
+
+
 def cordones(img, t):
     out = img.copy()
     yy, xx = np.mgrid[0:256, 0:256]
-    zona = (yy >= 200) & (yy < 241) & (xx > np.interp(yy, *BORDE)) & (xx <= 192)
-    out[zona] = 0
-    for raiz_a_cuenta, (bx0, by0, bx1, by1), fase, fuerza in (
-            ([(160, 208), (163, 211), (166, 214.5), (169, 219), (171.5, 223)], (168, 222, 178, 239), 0, 1.0),
-            ([(158.5, 200), (163, 203.5), (168, 207), (173.5, 210.5), (178, 213.5), (181.5, 216)], (179, 215, 190, 233), 1, 0.9)):
-        spr = [(x, y, BASE[y, x]) for y in range(by0, by1) for x in range(bx0, bx1) if BASE[y, x, 3] > 10 and x > np.interp(y, *BORDE)]
-        hueco = min(x - np.interp(y, *BORDE) for x, y, _ in spr)                  # distancia que recorre hasta tocar el cuerpo
-        toque = -max(hueco, 1) if fase == 0 else -5
-        claves = [0, 3, 4, 1.5, -2, toque, toque * 0.35, toque * 0.7]             # sale, vuelve, golpea, rebota, segundo toque
-        d = lambda u: fuerza * ciclo(claves, t - fase + 0.9 * (1 - u)) * u ** 1.4   # la parte alta se adelanta a la punta
-        pts = np.array(raiz_a_cuenta, float)
-        largo = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
-        linea = []
-        for s in np.linspace(0, largo[-1], 160):
-            u = s / largo[-1]
-            x = np.interp(s, largo, pts[:, 0]) + d(u)
-            y = np.interp(s, largo, pts[:, 1]) - 0.25 * abs(d(u))
-            p = (int(round(x)), int(round(y)))
-            if p not in linea:
-                linea.append(p)
-        for i, (x, y) in enumerate(linea):                                          # contorno oscuro y después hilo dorado
-            if out[y, x - 1, 3] < 10:
-                out[y, x - 1] = (58, 12, 8, 255)
-            out[y, x] = (250, 214, 62, 255) if (i // 3) % 3 == 0 else (214, 138, 24, 255)
-        dx, dy = d(1.0), -0.25 * abs(d(1.0))
-        cola = fuerza * ciclo(claves, t - fase - 1) - dx                            # la borla se queda un cuadro atrás
-        alto = by1 - by0
-        for x, y, c in spr:
-            f = (y - by0) / alto
-            X = int(np.floor(x + dx + 0.35 * cola * f + 0.5))             # redondeo fijo: el "al par" de round() deja filas vacías
-            Y = int(np.floor(y + dy + 0.5))
-            X = max(X, int(np.ceil(np.interp(Y, *BORDE))))                          # no atraviesa el muslo
-            out[Y, X] = c
+    out[(yy >= 200) & (yy < 241) & (xx > np.interp(yy, *BORDE)) & (xx <= 192)] = 0
+    for k, (_, caja_borla, fase, fuerza) in enumerate(CORDONES):
+        hueco = min(x - np.interp(y, *BORDE) for x, y, _ in borla(k))                   # lo que recorre hasta tocar el muslo
+        toque = -max(hueco, 1) - 1
+        claves = [toque * .5, 4, 9, 11, 8, 1, toque, 4]                                 # sale, vuela, vuelve, golpea y rebota
+        dx = lambda u: fuerza * ciclo(claves, t - fase * .75 - u)
+        punta = (dx(0), -max(dx(0), 0) ** 1.5 / 11)                                     # al abrirse, la borla sube
+        medio = (dx(-.9) * .55, -max(dx(-.9), 0) * .18)                                 # el tramo alto se adelanta
+        pintar_cordon(out, k, punta, medio)
     return out
 
 

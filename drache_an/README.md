@@ -2,6 +2,23 @@
 
 Original a la izquierda, rediseño a la derecha.
 
+## Versión final: reposo + victoria
+
+Original a la izquierda, rediseño a la derecha.
+
+![Reposo y victoria](previa_completa.gif)
+
+Victoria a cámara lenta: original, hoja v2 y final.
+
+![Victoria final, lenta](previa_victoria_final_lenta.gif)
+
+Hojas transparentes de 8 frames (256 px por celda): [reposo](drache_an_idle_detalles.png) y [victoria](drache_an_victoria_final.png).
+Se generan con `python drache_an/reposo_detalles.py` y después `python drache_an/victoria.py` (requieren numpy, Pillow y opencv-python-headless).
+
+---
+
+# Versiones anteriores
+
 ## Reposo desde un frame, con detalles
 
 Original, versión anterior (un frame, sin detalles) y versión con detalles.
