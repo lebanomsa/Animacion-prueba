@@ -3,6 +3,8 @@
 Discord encoge las imágenes en el chat y suaviza los bordes; con el doble de tamaño el píxel art aguanta mejor esa reducción.
 Uso: python drache_an/exportar_discord.py   (después de entrega_marco.py)
 """
+import zipfile
+
 import numpy as np
 from PIL import Image
 
@@ -26,6 +28,8 @@ def main():
     iguales = len(leidos) == len(frames) and all(np.array_equal(a, np.asarray(f)) for a, f in zip(leidos, frames))
     print(RUTA.name, g.size, "duración", t, "ms |", f"{RUTA.stat().st_size / 1024 / 1024:.2f} MB", "| idéntico píxel a píxel:", iguales,
           "| colores en un cuadro:", len(frames[20].getcolors(10 ** 6)))
+    with zipfile.ZipFile(OUT / "drache_discord.zip", "w") as z:                     # el navegador abre un .webp; un .zip lo descarga
+        z.write(RUTA, RUTA.name)
 
 
 if __name__ == "__main__":

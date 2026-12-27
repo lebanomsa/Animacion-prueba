@@ -2,7 +2,7 @@
 
 ## Para subir a Discord (la más detallada)
 
-[Descargar drache_marco_discord.webp](https://github.com/lebanomsa/Animacion-prueba/raw/matilda-animacion/drache_an/entrega_marco/drache_marco_discord.webp) (WebP animado sin pérdida, 1008x1008, color completo, 2 MB). Súbelo a Discord como archivo adjunto.
+**[Descargar (ZIP, 2 MB)](https://github.com/lebanomsa/Animacion-prueba/raw/matilda-animacion/drache_an/entrega_marco/drache_discord.zip)**: descomprímelo y sube a Discord el archivo `drache_marco_discord.webp` como adjunto (WebP animado sin pérdida, 1008x1008, color completo).
 
 ![Versión detallada para Discord](entrega_marco/drache_marco_discord.webp)
 
