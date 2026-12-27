@@ -2,6 +2,18 @@
 
 Original a la izquierda, rediseño a la derecha.
 
+## Reposo desde un frame, con detalles
+
+Original, versión anterior (un frame, sin detalles) y versión con detalles.
+
+![Reposo con detalles](previa_reposo_detalles.gif)
+
+A cámara lenta:
+
+![Reposo con detalles, lento](previa_reposo_detalles_lenta.gif)
+
+Hoja de 8 frames: [drache_an_idle_detalles.png](drache_an_idle_detalles.png). Se genera con `python drache_an/reposo_detalles.py`; las medidas de la original salen de `analizar_detalles.py`.
+
 ## Reposo generado desde un solo frame
 
 Original, rediseño animado desde el frame 1 y reposo v3 dibujado.
