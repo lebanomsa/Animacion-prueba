@@ -328,7 +328,16 @@ def cuadro_c(t, ctx):
 
 
 # ------------------------------------------------------------------ composición
-def componer(t, opcion, ctx, dr, E, fondo=None):
+def sacudir(c, tau):
+    sacudida = {0: 6, 1: -5, 2: 4, 3: -2, 4: 1}.get(tau, 0)
+    if not sacudida:
+        return c
+    s = c.copy(); s.paste(c, (0, sacudida))
+    return s
+
+
+def capas(t, opcion, ctx, dr, E, fondo=None):
+    """(marco y fondo, Drache con sus efectos sobre transparente). Superpuestas dan el cuadro completo."""
     tau = (t - GOLPE) % N
     c = Image.new("RGBA", (504, 504), (0, 0, 0, 255))
     destello = max(0, 3 - tau) / 3
@@ -350,11 +359,13 @@ def componer(t, opcion, ctx, dr, E, fondo=None):
         for x, espejo in ((116, True), (396, False)):
             s = E["pinchos"][tau]
             pegar(detras, veces(s.transpose(Image.FLIP_LEFT_RIGHT) if espejo else s, 2), x, 420)
-    dentro = Image.new("RGBA", (504, 504)); dentro.paste(detras.crop((WX, WX, FIN, FIN)), (WX, WX))
-    c.alpha_composite(dentro)
-
     marco, cabeza = {"A": cuadro_a, "B": cuadro_b, "C": cuadro_c}[opcion](t, ctx)
-    c.alpha_composite(Image.fromarray(marco).resize((504, 504), Image.NEAREST))
+    marco = Image.fromarray(marco).resize((504, 504), Image.NEAREST)
+    dentro = Image.new("RGBA", (504, 504)); dentro.paste(detras.crop((WX, WX, FIN, FIN)), (WX, WX))
+    d = np.array(dentro); d[np.array(marco)[..., 3] > 0] = 0                        # lo que va por detrás no tapa el marco
+    base = c
+    base.alpha_composite(marco)
+    c = Image.fromarray(d)                                                          # capa de Drache
     cuerpo, manos = dr[t]
     c.alpha_composite(cuerpo)                                                       # cuernos y puntas de los dedos salen del marco
     if manos is not None:
@@ -374,10 +385,13 @@ def componer(t, opcion, ctx, dr, E, fondo=None):
             x = rng.uniform(100, 404); u = tau - rng.integers(0, 6)
             if u >= 0 and 100 + 1.3 * u * u < 400:
                 pegar(c, E["oro"][int(rng.integers(len(E["oro"])))], x, 100 + 1.3 * u * u)
-    sacudida = {0: 6, 1: -5, 2: 4, 3: -2, 4: 1}.get(tau, 0)
-    if sacudida:
-        s = c.copy(); s.paste(c, (0, sacudida)); c = s
-    return c.convert("RGB")
+    return sacudir(base, tau), sacudir(c, tau)
+
+
+def componer(t, opcion, ctx, dr, E, fondo=None):
+    base, figura = capas(t, opcion, ctx, dr, E, fondo)
+    base.alpha_composite(figura)
+    return base.convert("RGB")
 
 
 def guardar(frames, ruta):

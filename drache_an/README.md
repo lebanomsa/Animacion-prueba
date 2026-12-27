@@ -1,22 +1,31 @@
 # Drache Año Nuevo
 
-## Marco elegido: A, Puerta imperial
+## Entrega final: marco y fondo
 
-### Fondo en tono nocturno (recomendado)
+504x504 px, 57 cuadros de 50 ms (2,85 s en bucle). Agachada 0,4 s, templo nocturno.
 
-![Marco A, templo nocturno](marcos/marco_A_noche.gif)
+### Animación completa
 
-### Fondo con sus colores originales
+![Animación completa](entrega_marco/drache_marco_x4.png)
 
-![Marco A, templo original](marcos/marco_A_templo.gif)
+### Drache sola (fondo transparente, con sus efectos)
 
-### Tiempo agachada: 0,4 s contra 0,6 s
+![Drache sola](entrega_marco/animacion_sola_x4.gif)
 
-El rótulo se enciende mientras ella está agachada. Para que ambas vayan sincronizadas, la de 0,4 s mantiene la pose final 0,2 s más.
+### Marco y fondo (sin Drache)
 
-![Comparación del tiempo agachada](marcos/A_agachada_comparacion.gif)
+![Marco y fondo](entrega_marco/marco_y_fondo_x4.gif)
 
-Fondo: Metal Slug Attack, stage 30-01 (rip de Midian-P, ordenado por Patchworks). Se regenera con `python drache_an/marcos_anim.py`.
+| Pieza | APNG, color completo | GIF, 256 colores |
+|---|---|---|
+| Completa | [drache_marco_x4.png](https://github.com/lebanomsa/Animacion-prueba/raw/matilda-animacion/drache_an/entrega_marco/drache_marco_x4.png) | [drache_marco_x4.gif](https://github.com/lebanomsa/Animacion-prueba/raw/matilda-animacion/drache_an/entrega_marco/drache_marco_x4.gif) |
+| Drache sola | [animacion_sola_x4.png](https://github.com/lebanomsa/Animacion-prueba/raw/matilda-animacion/drache_an/entrega_marco/animacion_sola_x4.png) | [animacion_sola_x4.gif](https://github.com/lebanomsa/Animacion-prueba/raw/matilda-animacion/drache_an/entrega_marco/animacion_sola_x4.gif) |
+| Marco y fondo | [marco_y_fondo_x4.png](https://github.com/lebanomsa/Animacion-prueba/raw/matilda-animacion/drache_an/entrega_marco/marco_y_fondo_x4.png) | [marco_y_fondo_x4.gif](https://github.com/lebanomsa/Animacion-prueba/raw/matilda-animacion/drache_an/entrega_marco/marco_y_fondo_x4.gif) |
+| Completa a 126x126 | | [drache_marco_126.gif](https://github.com/lebanomsa/Animacion-prueba/raw/matilda-animacion/drache_an/entrega_marco/drache_marco_126.gif) |
+
+[Descargar todo en un ZIP](https://github.com/lebanomsa/Animacion-prueba/raw/matilda-animacion/drache_an/entrega_marco/drache_marco_entrega.zip). La capa de Drache va encima de la de marco y fondo, ambas en la posición 0,0.
+
+Fondo: Metal Slug Attack, stage 30-01 (rip de Midian-P, ordenado por Patchworks). Se regenera con `python drache_an/entrega_marco.py`.
 
 ## Animación final (rediseño, 1024x1024, fondo transparente)
 
