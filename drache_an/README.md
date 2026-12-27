@@ -2,16 +2,17 @@
 
 Original a la izquierda, rediseño a la derecha.
 
-## Secuencia completa: reposo v2 + victoria v2
+## Secuencia completa: reposo v3 + victoria v2
 
-![Reposo v2 y victoria v2](previa_final.gif)
+![Reposo v3 y victoria v2](previa_v3_final.gif)
 
-## Solo reposo v2
+## Solo reposo v3
 
-![Reposo v2](previa_reposo_v2.gif)
+![Reposo v3](previa_reposo_v3.gif)
 
-## Victoria lenta: original, v1 y v2
+## Versiones anteriores
 
-![Victoria original, v1 y v2](previa_victoria_v2_lenta.gif)
+- [Reposo v2 + victoria v2](previa_final.gif)
+- [Victoria lenta: original, v1 y v2](previa_victoria_v2_lenta.gif)
 
-La secuencia completa y el reposo se generan con `python drache_an/previa_v3.py`; la victoria lenta, con `previa_v2.py`.
+La secuencia con el reposo v3 se genera con `python drache_an/previa_v4.py`.
